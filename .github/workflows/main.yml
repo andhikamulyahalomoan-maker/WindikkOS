@@ -1,0 +1,33 @@
+name: Bangun WindikkOS
+on:
+  workflow_dispatch:
+    inputs:
+      chrome:
+        description: "Tanam Google Chrome ke dalam ISO"
+        type: boolean
+        default: false
+jobs:
+  iso:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ekstrak sumber
+        run: tar xzf windikkos-src.tar.gz
+      - name: Unduh Google Chrome
+        if: inputs.chrome
+        run: curl -fL -o windikkos/extras/google-chrome-stable_current_amd64.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+      - name: Bangun ISO
+        run: |
+          cd windikkos
+          sudo ./build.sh
+          sha256sum WindikkOS.iso > WindikkOS.iso.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WindikkOS-iso
+          path: |
+            windikkos/WindikkOS.iso
+            windikkos/WindikkOS.iso.sha256
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
